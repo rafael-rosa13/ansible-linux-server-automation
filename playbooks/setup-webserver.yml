@@ -1,0 +1,77 @@
+---
+- name: Provisionamento, Segurança e Deploy de Webserver Linux
+  hosts: webservers
+  become: true
+
+  vars:
+    sys_packages:
+      - curl
+      - vim
+      - htop
+      - net-tools
+      - ufw
+      - nginx
+
+  tasks:
+    - name: 1. Atualizar cache do APT
+      ansible.builtin.apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: 2. Instalar pacotes essenciais de administração e Nginx
+      ansible.builtin.apt:
+        name: "{{ sys_packages }}"
+        state: present
+
+    - name: 3. Criar usuário dedicado para operações DevOps
+      ansible.builtin.user:
+        name: devops-admin
+        shell: /bin/bash
+        groups: sudo
+        append: yes
+        create_home: yes
+
+    - name: 4. Aplicar hardening básico no SSH (bloquear login root)
+      ansible.builtin.lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^#?PermitRootLogin'
+        line: 'PermitRootLogin no'
+        state: present
+      notify: Reiniciar SSH
+
+    - name: 5. Configurar regras de Firewall (UFW) em servidores/VMs reais
+      community.general.ufw:
+        rule: allow
+        port: "{{ item }}"
+        proto: tcp
+      loop:
+        - '22'
+        - '80'
+      when: ansible_facts['virtualization_type'] != 'docker'
+
+    - name: 6. Publicar página web dinâmica via Template Jinja2
+      ansible.builtin.template:
+        src: ../templates/index.html.j2
+        dest: /var/www/html/index.html
+        owner: www-data
+        group: www-data
+        mode: '0644'
+      notify: Reiniciar Nginx
+
+    - name: 7. Garantir que o serviço Nginx está ativo
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: yes
+
+  handlers:
+    - name: Reiniciar SSH
+      ansible.builtin.service:
+        name: ssh
+        state: restarted
+      when: ansible_facts['virtualization_type'] != 'docker'
+
+    - name: Reiniciar Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: restarted

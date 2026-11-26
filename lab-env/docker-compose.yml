@@ -1,0 +1,8 @@
+services:
+  ubuntu-target:
+    build: .
+    container_name: ansible-target-ubuntu
+    hostname: webserver-prod-01
+    ports:
+      - "2222:22"
+      - "8088:80"

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Provisionado via Ansible - {{ ansible_facts['hostname'] }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #0d1117; color: #c9d1d9; text-align: center; padding-top: 50px; }
+        .box { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 30px; max-width: 550px; margin: auto; }
+        h1 { color: #ee0000; }
+        ul { text-align: left; display: inline-block; line-height: 1.8; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1>Servidor Configurado com Ansible ⚙️</h1>
+        <p>Provisionamento automatizado e idempotente concluído com sucesso.</p>
+        <ul>
+            <li><strong>Hostname:</strong> {{ ansible_facts['hostname'] }}</li>
+            <li><strong>Sistema Operacional:</strong> {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}</li>
+            <li><strong>Arquitetura:</strong> {{ ansible_facts['architecture'] }}</li>
+            <li><strong>IP Interno:</strong> {{ ansible_facts['default_ipv4']['address'] | default('127.0.0.1') }}</li>
+        </ul>
+    </div>
+</body>
+</html>
